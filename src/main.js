@@ -252,6 +252,7 @@ function startSession(){
   ui.modeLabel.textContent=selectedMode==='route'?'МАРШРУТ':'СВОБОДНОЕ ИССЛЕДОВАНИЕ';
   ui.caption.textContent=selectedMode==='route'?'КОНТРОЛЬНЫЕ ТОЧКИ':'СВОБОДНЫЙ РЕЖИМ';
   updateObjective();
+  if(selectedMode==='free')ui.objective.textContent='—';
   $('#interactBtn').classList.toggle('hidden',selectedMode!=='route');
   setHint(selectedMode==='route'?'НАЙДИ СВЕТЯЩИЕСЯ КОНТРОЛЬНЫЕ ТОЧКИ':'ИССЛЕДУЙ ГОРОД В СВОЁМ ТЕМПЕ');
   enterFullscreen();
