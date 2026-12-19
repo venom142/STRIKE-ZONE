@@ -63,8 +63,18 @@ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.48,10),mats(0x
 const sight=new THREE.Mesh(new THREE.BoxGeometry(.08,.07,.1),mats(0x59615e,.35,.7));sight.position.set(.34,-.16,-.63);gun.add(sight);
 
 function setNotice(t){$('#notice').textContent=t;}
+async function enterFullscreen(){
+ const tg=window.Telegram?.WebApp;
+ try{
+  if(tg?.requestFullscreen){await tg.requestFullscreen();return;}
+  const root=document.documentElement;
+  if(root.requestFullscreen) await root.requestFullscreen({navigationUI:'hide'});
+  else if(root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+ }catch(e){setNotice('ПОЛНЫЙ ЭКРАН НЕДОСТУПЕН В ЭТОМ БРАУЗЕРЕ');}
+}
+$('#fullscreenBtn').addEventListener('click',enterFullscreen);
 function startGame(){
- active=true;$('#menu').classList.add('hidden');$('#hud').classList.remove('hidden');$('#touchControls').classList.remove('hidden');
+ active=true;enterFullscreen();$('#menu').classList.add('hidden');$('#hud').classList.remove('hidden');$('#touchControls').classList.remove('hidden');
  setNotice('ТРЕНИРОВКА НАЧАЛАСЬ');updateHud();
  if(matchMedia('(pointer:fine)').matches) renderer.domElement.requestPointerLock?.();
 }
@@ -109,4 +119,4 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 }
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#090e12');tg.setBackgroundColor?.('#090e12');}
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();tg.setHeaderColor?.('#090e12');tg.setBackgroundColor?.('#090e12');tg.disableVerticalSwipes?.();tg.requestOrientationLock?.('landscape');}
