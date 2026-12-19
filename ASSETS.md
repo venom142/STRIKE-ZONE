@@ -1,23 +1,22 @@
 # STRIKE_ZONE — external asset credits
 
-The game loads optional, lightweight assets from their original public hosts. If a host is unavailable, procedural fallback geometry/materials remain active.
+External resources are optional and loaded from their original public hosts. Procedural fallback geometry/materials remain available if a model or texture host is unavailable.
 
-## 3D city models
-- **Low Poly City Kit** by Kayque Rotondo — 207 GLB models, CC0 1.0.
+## City models
+- Low Poly City Kit by Kayque Rotondo — CC0 1.0.
 - Source: https://github.com/kayquer/kit-cidade-lowpoly
 - License: https://creativecommons.org/publicdomain/zero/1.0/
-- Models currently referenced: office, corner shop, warehouse, medium house, market, factory, street lamp and traffic light.
+- Referenced models: office, corner shop, warehouse, medium house, market, factory, street lamp and traffic light.
 
-## Road surface texture
-- **Asphalt 01** by Dario Barresi / Charlotte Baglioni, Poly Haven.
+## Road texture
+- Asphalt 01, Poly Haven — CC0 1.0.
 - Source: https://polyhaven.com/a/asphalt_01
-- License: CC0 1.0.
-- 1K diffuse map is used on the road surface.
+- A 1K diffuse texture is used on the road.
 
-## Character locomotion
-- **Crateyard free humanoid animation library** — walk GLB.
-- Source: https://crateyard.com/animations
-- License: MIT-0 (per the library's license statement).
-- Used for ambient walking pedestrians.
+## Ambient character animation
+- RobotExpressive.glb from the Three.js examples repository.
+- Source: https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive
+- Model author credit and license: Tomás Laulhé, CC0 1.0 (see the source example attribution).
+- Walk/idle animation clips are selected by their clip names.
 
-No online multiplayer is represented as functional in this build. Modes other than training remain marked as coming soon.
+Online multiplayer modes are not implemented and remain marked as coming soon.
