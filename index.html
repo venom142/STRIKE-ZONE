@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta name="theme-color" content="#090e12"/><meta name="description" content="STRIKE ZONE tactical FPS"/><script src="https://telegram.org/js/telegram-web-app.js"></script><title>STRIKE ZONE</title>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/><meta name="theme-color" content="#090e12"/><meta name="mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="description" content="STRIKE ZONE tactical FPS"/><script src="https://telegram.org/js/telegram-web-app.js"></script><title>STRIKE ZONE</title>
 </head>
 <body>
 <div id="app"><div id="scene"></div><div class="vignette"></div>
-<header class="topbar"><a class="brand"><span class="brand-mark">SZ</span><span>STRIKE<span class="accent">ZONE</span><small>TACTICAL FPS</small></span></a><div class="top-status"><i></i> CITY WAR <span class="divider">/</span> PRE-ALPHA</div><button class="icon-button" id="exitBtn">✕</button></header>
+<header class="topbar"><a class="brand"><span class="brand-mark">SZ</span><span>STRIKE<span class="accent">ZONE</span><small>TACTICAL FPS</small></span></a><div class="top-status"><i></i> CITY WAR <span class="divider">/</span> PRE-ALPHA</div><button class="icon-button fullscreen-button" id="fullscreenBtn" aria-label="Полный экран">⛶</button><button class="icon-button" id="exitBtn" aria-label="В меню">✕</button></header>
 <section id="menu" class="menu">
 <div class="menu-copy"><div class="eyebrow"><span></span> ОПЕРАЦИЯ · ГОРОД</div><h1>STRIKE<br/><em>ZONE</em></h1><p class="subtitle">ТАКТИКА. ТОЧНОСТЬ. КОМАНДА.</p>
 <div class="mode-title">ВЫБЕРИ РЕЖИМ</div><div class="mode-grid">
@@ -17,5 +17,5 @@
 </section>
 <section id="hud" class="hud hidden"><div class="hud-top"><div class="hud-pill"><small>ЗДОРОВЬЕ</small><b id="health">100%</b></div><div class="hud-pill"><small>СЧЁТ</small><b id="score">000</b></div><div class="hud-pill"><small>РЕЖИМ</small><b id="selectedMode">КОМАНДНЫЙ БОЙ</b></div><div class="hud-pill ammo-pill"><small>ПАТРОНЫ</small><b id="ammo">30 / 90</b></div></div><div class="crosshair"><i></i><b></b><i></i><span></span></div><div id="hitmarker" class="hitmarker">✕</div><div class="hud-bottom"><span>WASD — ДВИЖЕНИЕ · МЫШЬ — ОБЗОР · R — ПЕРЕЗАРЯДКА</span><span id="notice">ТРЕНИРОВКА</span></div></section>
 <div id="touchControls" class="touch-controls hidden"><div id="joystick" class="joystick"><div id="knob" class="knob"></div></div><button id="reloadBtn" class="reload-btn">↻</button><button id="fireBtn" class="fire-btn">FIRE</button><div class="look-hint">ПРОВЕДИ ПО ЭКРАНУ — ПОВОРОТ КАМЕРЫ</div></div>
-<footer class="footer"><span>STRIKE ZONE <b>PRE-ALPHA</b></span><span>CITY WAR · TRAINING BUILD</span><span>V 0.2.0</span></footer>
+<footer class="footer"><span>STRIKE ZONE <b>PRE-ALPHA</b></span><span>CITY WAR · TRAINING BUILD</span><span>V 0.2.1</span></footer>
 </div><script type="module" src="/src/main.js"></script></body></html>
