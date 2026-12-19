@@ -4,53 +4,78 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080d12">
-<meta name="description" content="STRIKE ZONE — first-person city training arena with CC0 3D assets">
+<meta name="description" content="STRIKE ZONE — first-person urban training experience">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>STRIKE ZONE</title>
 </head>
 <body>
 <div id="app">
-  <div id="scene"></div>
-  <div class="vignette"></div>
+  <div id="scene" aria-label="Игровой мир"></div>
+  <div class="world-shade"></div>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">SZ</span><span>STRIKE<span class="accent">ZONE</span><small>FIRST PERSON · CITY OPS</small></span></div>
-    <div class="top-status"><i></i> CITY DISTRICT <span class="divider">/</span> ASSET BUILD</div>
-    <button id="fullscreenBtn" class="icon-button" aria-label="Полный экран">⛶</button>
+    <div class="brand"><span class="brand-mark">S<span>Z</span></span><span class="brand-name">STRIKE<span>ZONE</span><small>URBAN TRAINING SIMULATOR</small></span></div>
+    <div class="top-right"><span class="live-dot"></span><span id="topStatus">ГОРОД · СЕССИЯ 01</span><button id="fullscreenBtn" class="square-btn" aria-label="Полный экран">⛶</button></div>
   </header>
-  <section id="menu" class="menu">
-    <div class="menu-copy">
-      <div class="eyebrow"><span></span> ОПЕРАЦИЯ · ГОРОД</div>
-      <h1>STRIKE<br><em>ZONE</em></h1>
-      <p class="subtitle">ВЗГЛЯД ИЗ ГЛАЗ. ТВОЙ ГОРОД.</p>
-      <div class="mode-title">ВЫБЕРИ РЕЖИМ</div>
-      <div class="mode-grid">
-        <button class="mode-card selected" data-mode="training"><small>01 / SOLO</small><b>ТРЕНИРОВКА</b><span>Изучи город</span></button>
-        <button class="mode-card locked" disabled><small>02 / 5 VS 5</small><b>КОМАНДНЫЙ БОЙ</b><span>Скоро</span></button>
-        <button class="mode-card locked" disabled><small>03 / ONLINE</small><b>СЕТЕВАЯ ИГРА</b><span>Скоро</span></button>
+
+  <main id="menu" class="menu-screen">
+    <div class="menu-main">
+      <div class="kicker"><span class="kicker-line"></span> СИМУЛЯЦИЯ ГОРОДСКОЙ СРЕДЫ <span class="kicker-id">SZ / 001</span></div>
+      <div class="hero-title">STRIKE<br><span>ZONE</span></div>
+      <p class="hero-sub">ГОРОД — ТВОЯ ПЛОЩАДКА ДЛЯ ТРЕНИРОВКИ</p>
+      <div class="section-heading"><span>ВЫБЕРИ СЦЕНАРИЙ</span><i></i><small>01 / 02</small></div>
+      <div class="mode-list">
+        <button class="mode-card active" data-mode="route">
+          <span class="mode-index">01</span><span class="mode-info"><b>МАРШРУТ</b><small>Найди все контрольные точки в городе</small></span><span class="mode-arrow">↗</span>
+        </button>
+        <button class="mode-card" data-mode="free">
+          <span class="mode-index">02</span><span class="mode-info"><b>СВОБОДНОЕ ИССЛЕДОВАНИЕ</b><small>Осмотрись и изучи район без таймера</small></span><span class="mode-arrow">↗</span>
+        </button>
       </div>
-      <button id="playBtn" class="play-button"><span>ВОЙТИ В ГОРОД</span><b>→</b></button>
-      <div class="menu-note">FIRST PERSON · 9:16 · CC0 CITY MODELS · PBR ROAD TEXTURE · WALK ANIMATION</div>
+      <button id="playBtn" class="primary-btn"><span class="play-icon">▶</span><span>НАЧАТЬ СЕССИЮ</span><b>→</b></button>
+      <div class="menu-bottom"><span><i></i> FIRST PERSON</span><span>МОБИЛЬНЫЙ РЕЖИМ</span><span>BUILD 0.5</span></div>
     </div>
-    <aside class="map-card">
-      <div class="map-kicker">ЛОКАЦИЯ · 001</div>
-      <div class="map-title">CITY WAR</div>
-      <div class="map-desc">URBAN DISTRICT · DAYLIGHT</div>
-      <div class="map-bottom">3D ASSET PACK <span>● READY</span></div>
+    <aside class="side-panel">
+      <div class="panel-label">ТЕКУЩАЯ ЛОКАЦИЯ <span>●</span></div>
+      <div class="district-name">OLD<br><em>TOWN</em></div>
+      <div class="district-sub">ГОРОДСКОЙ КВАРТАЛ / ДНЕВНОЙ ЦИКЛ</div>
+      <div class="mini-map"><div class="map-grid"></div><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-pin">✦</div><div class="map-label">SECTOR 01</div></div>
+      <div class="panel-stats"><div><small>РАЙОН</small><b>01</b></div><div><small>ТОЧКИ</small><b>05</b></div><div><small>КАМЕРА</small><b>FPS</b></div></div>
+      <button id="settingsOpen" class="secondary-btn"><span>⚙</span> НАСТРОЙКИ <b>→</b></button>
+      <div class="panel-foot">STRIKE ZONE <span>EXPERIENCE / 2026</span></div>
     </aside>
+  </main>
+
+  <section id="settings" class="modal-screen hidden">
+    <div class="modal-card">
+      <div class="modal-head"><div><small>ПЕРСОНАЛИЗАЦИЯ</small><h2>НАСТРОЙКИ</h2></div><button id="settingsClose" class="square-btn">✕</button></div>
+      <div class="setting-row"><div><b>ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА</b><small>Скорость поворота камеры</small></div><input id="sensitivity" type="range" min="2" max="12" value="6"><strong id="sensitivityValue">6</strong></div>
+      <div class="setting-row"><div><b>КАЧЕСТВО ГРАФИКИ</b><small>Влияет на нагрузку устройства</small></div><select id="quality"><option value="low">ЭКОНОМ</option><option value="medium" selected>БАЛАНС</option><option value="high">ВЫСОКОЕ</option></select></div>
+      <div class="setting-row"><div><b>ПОДСКАЗКИ</b><small>Обучение управлению</small></div><label class="switch"><input id="hintsToggle" type="checkbox" checked><span></span></label></div>
+      <div class="settings-note">Настройки применяются сразу. На слабых телефонах выбери «Эконом».</div>
+    </div>
   </section>
+
   <section id="hud" class="hud hidden">
     <div class="hud-top">
-      <div class="hud-pill"><small>СОСТОЯНИЕ</small><b>100%</b></div>
-      <div class="hud-pill"><small>РАЙОН</small><b>CITY WAR</b></div>
-      <div class="hud-pill"><small>РЕЖИМ</small><b>ИССЛЕДОВАНИЕ</b></div>
+      <div class="hud-brand"><span>SZ</span><div><b>OLD TOWN</b><small id="modeLabel">МАРШРУТ</small></div></div>
+      <div class="objective"><small id="objectiveCaption">КОНТРОЛЬНЫЕ ТОЧКИ</small><b id="objectiveCount">0 / 5</b></div>
+      <button id="pauseBtn" class="pause-btn">Ⅱ</button>
     </div>
-    <div class="hud-bottom"><span>ДЖОЙСТИК — ДВИЖЕНИЕ · ПРОВЕДИ ПО ЭКРАНУ — ОБЗОР</span><button id="exitBtn">В МЕНЮ ✕</button></div>
+    <div class="center-reticle"><i></i><b></b><i></i><span></span></div>
+    <div id="hintToast" class="hint-toast">НАЙДИ СВЕТЯЩУЮСЯ КОНТРОЛЬНУЮ ТОЧКУ</div>
+    <div class="hud-bottom"><div class="movement-label"><span>MOVE</span><small>ДВИЖЕНИЕ</small></div><div class="look-label">ПРОВЕДИ СПРАВА<br><small>ОБЗОР КАМЕРЫ</small></div><button id="interactBtn" class="interact-btn">ОТМЕТИТЬ <b>✦</b></button></div>
   </section>
+
+  <section id="pauseScreen" class="modal-screen hidden">
+    <div class="pause-card"><small>СЕССИЯ ПРИОСТАНОВЛЕНА</small><h2>ПАУЗА</h2><p>Твой прогресс в этой сессии сохранён.</p><button id="resumeBtn" class="primary-btn">ПРОДОЛЖИТЬ <b>→</b></button><button id="restartBtn" class="secondary-btn">НАЧАТЬ ЗАНОВО</button><button id="menuBtn" class="text-btn">ВЕРНУТЬСЯ В МЕНЮ</button></div>
+  </section>
+
   <div id="touchControls" class="touch-controls hidden">
-    <div id="joystick" class="joystick"><div id="knob" class="knob"></div></div>
-    <div class="look-hint">ПРОВЕДИ ПО ПРАВОЙ ЧАСТИ ЭКРАНА ДЛЯ ОБЗОРА</div>
+    <div id="joystick" class="joystick"><div id="knob" class="knob"></div><span class="joy-center"></span></div>
+    <div id="lookZone" class="look-zone"></div>
   </div>
-  <footer class="footer"><span>STRIKE ZONE <b>ASSET BUILD</b></span><span>CC0 CITY KIT · POLY HAVEN · THREE.JS</span><span>V 0.4.0</span></footer>
+  <footer class="footer"><span>STRIKE ZONE <b>FIRST PERSON</b></span><span>OLD TOWN / TRAINING BUILD</span><span>0.5.0</span></footer>
+  <div id="errorScreen" class="error-screen hidden"><b>НЕ УДАЛОСЬ ЗАПУСТИТЬ 3D</b><span>Проверь поддержку WebGL и перезагрузи игру.</span></div>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body>
