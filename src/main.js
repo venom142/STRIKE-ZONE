@@ -103,14 +103,14 @@ const fallbackBuildings = buildingSpots.map((b, i) => building(...b, i));
 const gltfLoader = new GLTFLoader();
 const cityBase = 'https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/main/models/';
 const cityAssets = [
-  { file: 'comercial/escritorio.glb', spot: 0, scale: 7.2 },
-  { file: 'comercial/loja_esquina.glb', spot: 2, scale: 7.0 },
-  { file: 'industrial/galpao.glb', spot: 3, scale: 7.0 },
-  { file: 'residencial/casa_media.glb', spot: 4, scale: 6.8 },
-  { file: 'comercial/mercado.glb', spot: 5, scale: 7.0 },
-  { file: 'industrial/fabrica.glb', spot: 6, scale: 7.2 },
-  { file: 'mobiliario/poste_luz.glb', spot: 7, scale: 5.5 },
-  { file: 'mobiliario/semaforo.glb', spot: 8, scale: 4.8 }
+  { file: 'comercial/escritorio.glb', spot: 0, kind: 'building' },
+  { file: 'comercial/loja_esquina.glb', spot: 2, kind: 'building' },
+  { file: 'industrial/galpao.glb', spot: 3, kind: 'building' },
+  { file: 'residencial/casa_media.glb', spot: 4, kind: 'building' },
+  { file: 'comercial/mercado.glb', spot: 5, kind: 'building' },
+  { file: 'industrial/fabrica.glb', spot: 6, kind: 'building' },
+  { file: 'mobiliario/poste_luz.glb', x: -8, z: -8, kind: 'prop' },
+  { file: 'mobiliario/semaforo.glb', x: 8, z: 8, kind: 'prop' }
 ];
 cityAssets.forEach(asset => {
   gltfLoader.load(cityBase + asset.file, gltf => {
@@ -125,17 +125,20 @@ cityAssets.forEach(asset => {
         }
       }
     });
-    const [x, z] = buildingSpots[asset.spot];
-    const bounds = new THREE.Box3().setFromObject(model);
-    const center = bounds.getCenter(new THREE.Vector3());
-    model.position.sub(center);
-    model.scale.setScalar(asset.scale);
+    const [x, z] = asset.kind === 'building'
+      ? [buildingSpots[asset.spot][0], buildingSpots[asset.spot][1]]
+      : [asset.x, asset.z];
+    const originalBounds = new THREE.Box3().setFromObject(model);
+    const originalSize = originalBounds.getSize(new THREE.Vector3());
+    const footprint = Math.max(originalSize.x, originalSize.z, .1);
+    const targetWidth = asset.kind === 'building' ? 10.5 : 1.5;
+    const scale = targetWidth / footprint;
+    model.scale.setScalar(scale);
     const scaledBounds = new THREE.Box3().setFromObject(model);
-    model.position.y -= scaledBounds.min.y;
-    model.position.x += x;
-    model.position.z += z;
+    const center = scaledBounds.getCenter(new THREE.Vector3());
+    model.position.set(x - center.x, -scaledBounds.min.y, z - center.z);
     scene.add(model);
-    fallbackBuildings[asset.spot].visible = false;
+    if (asset.kind === 'building') fallbackBuildings[asset.spot].visible = false;
   }, undefined, err => console.info('STRIKE_ZONE: optional city model skipped:', asset.file, err?.message || 'load failed'));
 });
 
