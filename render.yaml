@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: strike-zone
+    runtime: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    autoDeploy: true
