@@ -185,6 +185,15 @@ for(let i=0;i<8;i++){
   bollard.position.set(Math.cos(angle)*4.8,.45,Math.sin(angle)*4.8);scene.add(bollard);
 }
 
+const targets=[];
+const targetPositions=[[0,2.5,-15],[10,2.8,-22],[-11,2.4,-25],[23,2.8,-8],[-23,2.5,-8],[14,2.7,21],[-15,2.6,22]];
+targetPositions.forEach((p,index)=>{
+  const group=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshStandardMaterial({color:0x8cecff,emissive:0x167da0,emissiveIntensity:2,roughness:.28,metalness:.15}));
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.78,.055,8,28),new THREE.MeshBasicMaterial({color:0x9df4ff,transparent:true,opacity:.9}));
+  group.add(core,halo);group.position.set(p[0],p[1],p[2]);scene.add(group);
+  targets.push({group,core,halo,position:new THREE.Vector3(p[0],p[1],p[2]),found:false,index});
+});
 const checkpoints=[];
 const checkpointPositions=[[0,0,0],[16,0,-14],[-15,0,-16],[18,0,16],[-18,0,15]];
 const ringMat=new THREE.MeshBasicMaterial({color:0xd5f36a,transparent:true,opacity:.9});
@@ -205,7 +214,7 @@ checkpointPositions.forEach((p,index)=>{
 });
 
 const player={position:new THREE.Vector3(0,0,8)};
-let active=false,paused=false,selectedMode='route',yaw=0,pitch=-.08;
+let active=false,paused=false,selectedMode='range',yaw=0,pitch=-.08;
 let sensitivity=6,quality='medium',hints=true,foundCount=0,startedAt=0;
 const move={x:0,y:0},keys=Object.create(null);
 let joyPointer=null,lookPointer=null,lastLookX=0,lastLookY=0;
@@ -246,15 +255,18 @@ function startSession(){
     point.ring.material.color.set(0xd5f36a);
     point.core.material.color.set(0xf3ffb8);
   });
+  targets.forEach(target=>{target.found=false;target.group.visible=true;});
   player.position.set(0,0,8);yaw=0;pitch=-.08;resetInput();setCamera();
   ui.menu.classList.add('hidden');ui.settings.classList.add('hidden');ui.pause.classList.add('hidden');
   ui.hud.classList.remove('hidden');ui.touch.classList.remove('hidden');
-  ui.modeLabel.textContent=selectedMode==='route'?'МАРШРУТ':'СВОБОДНОЕ ИССЛЕДОВАНИЕ';
-  ui.caption.textContent=selectedMode==='route'?'КОНТРОЛЬНЫЕ ТОЧКИ':'СВОБОДНЫЙ РЕЖИМ';
+  ui.modeLabel.textContent=selectedMode==='range'?'ПОЛИГОН':selectedMode==='route'?'МАРШРУТ':'СВОБОДНОЕ ИССЛЕДОВАНИЕ';
+  ui.caption.textContent=selectedMode==='range'?'ТРЕНИРОВОЧНЫЕ ЦЕЛИ':selectedMode==='route'?'КОНТРОЛЬНЫЕ ТОЧКИ':'СВОБОДНЫЙ РЕЖИМ';
   updateObjective();
+  if(selectedMode==='range')ui.objective.textContent='0 / '+targets.length;
   if(selectedMode==='free')ui.objective.textContent='—';
-  $('#interactBtn').classList.toggle('hidden',selectedMode!=='route');
-  setHint(selectedMode==='route'?'НАЙДИ СВЕТЯЩИЕСЯ КОНТРОЛЬНЫЕ ТОЧКИ':'ИССЛЕДУЙ ГОРОД В СВОЁМ ТЕМПЕ');
+  $('#interactBtn').classList.toggle('hidden',selectedMode==='free');
+  $('#interactBtn').innerHTML=selectedMode==='range'?'ИМПУЛЬС <b>✦</b>':'ОТМЕТИТЬ <b>✦</b>';
+  setHint(selectedMode==='range'?'НАВЕДИСЬ НА СВЕТОВОЙ ДРОН И НАЖМИ «ИМПУЛЬС»':selectedMode==='route'?'НАЙДИ СВЕТЯЩИЕСЯ КОНТРОЛЬНЫЕ ТОЧКИ':'ИССЛЕДУЙ ГОРОД В СВОЁМ ТЕМПЕ');
   enterFullscreen();
   if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();
 }
@@ -326,7 +338,20 @@ const releaseLook=event=>{if(event.pointerId===lookPointer)lookPointer=null;};
 lookZone.addEventListener('pointerup',releaseLook);lookZone.addEventListener('pointercancel',releaseLook);lookZone.addEventListener('lostpointercapture',releaseLook);
 
 function interact(){
-  if(!active||paused||selectedMode!=='route')return;
+  if(!active||paused||selectedMode==='free')return;
+  if(selectedMode==='range'){
+    const raycaster=new THREE.Raycaster();
+    raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+    const visibleTargets=targets.filter(target=>!target.found).map(target=>target.core);
+    const hit=raycaster.intersectObjects(visibleTargets,false)[0];
+    if(hit&&hit.distance<65){
+      const target=targets.find(item=>item.core===hit.object);
+      if(target){target.found=true;target.group.visible=false;foundCount++;ui.objective.textContent=foundCount+' / '+targets.length;
+        setHint(foundCount===targets.length?'ПОЛИГОН ЗАВЕРШЁН · ВСЕ ЦЕЛИ ОТМЕЧЕНЫ':'ПОПАДАНИЕ · '+foundCount+' / '+targets.length);
+      }
+    }else setHint('ЦЕЛЬ НЕ ПОПАЛА В ПРИЦЕЛ · ПОПРОБУЙ ЕЩЁ');
+    return;
+  }
   let nearest=null,nearestDistance=Infinity;
   checkpoints.forEach(point=>{
     if(point.found)return;
@@ -375,6 +400,12 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),.04);
   const time=clock.elapsedTime;
+  targets.forEach(target=>{
+    if(target.found)return;
+    target.group.position.y=target.position.y+Math.sin(time*1.7+target.index)*.35;
+    target.group.rotation.y=time*.75+target.index;
+    target.halo.rotation.x=time*.65;
+  });
   checkpoints.forEach(point=>{
     if(point.found)return;
     point.ring.rotation.z=time*.7+point.index;
