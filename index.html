@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d12" />
+    <meta name="description" content="STRIKE ZONE — tactical multiplayer FPS concept for Telegram." />
+    <title>STRIKE ZONE</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="scene" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="STRIKE ZONE home"><span class="brand-mark">SZ</span><span>STRIKE<span class="accent">ZONE</span><small>TACTICAL COMBAT</small></span></a>
+        <div class="top-status"><i></i> SYSTEM ONLINE <span class="divider">/</span> CITY WAR</div>
+        <button class="icon-button" id="soundButton" aria-label="Toggle sound">♫</button>
+      </header>
+      <main class="content">
+        <section class="hero">
+          <div class="eyebrow"><span></span> MULTIPLAYER COMBAT EXPERIENCE</div>
+          <h1>STRIKE<br /><em>ZONE</em></h1>
+          <p class="subtitle">ТВОЯ КОМАНДА. ТВОЯ ТАКТИКА. ТВОЯ ПОБЕДА.</p>
+          <div class="hero-line"></div>
+          <div class="section-label">ВЫБЕРИ РЕЖИМ</div>
+          <div class="mode-grid">
+            <button class="mode-card selected" data-mode="team">
+              <span class="mode-number">01 / TEAM</span><strong>КОМАНДНЫЙ БОЙ</strong><small>5 VS 5 · ДВЕ КОМАНДЫ</small><span class="mode-arrow">↗</span>
+            </button>
+            <button class="mode-card" data-mode="ffa">
+              <span class="mode-number">02 / SOLO</span><strong>КАЖДЫЙ ЗА СЕБЯ</strong><small>FREE FOR ALL · SOLO</small><span class="mode-arrow">↗</span>
+            </button>
+            <button class="mode-card" data-mode="royale">
+              <span class="mode-number">03 / SURVIVAL</span><strong>КОРОЛЕВСКАЯ БИТВА</strong><small>LAST PLAYER STANDING</small><span class="mode-arrow">↗</span>
+            </button>
+          </div>
+          <button class="deploy-button" id="deployButton"><span>НАЧАТЬ ОПЕРАЦИЮ</span><b>→</b></button>
+          <p class="notice" id="notice">ПРОТОТИП · СЕТЕВАЯ ИГРА В РАЗРАБОТКЕ</p>
+        </section>
+        <aside class="map-panel">
+          <div class="map-top"><span>ОПЕРАЦИОННАЯ ЗОНА</span><span class="map-live">● LIVE PREVIEW</span></div>
+          <div class="map-name">CITY WAR</div>
+          <div class="map-meta">URBAN ENVIRONMENT <span>·</span> DAYLIGHT</div>
+          <div class="map-coordinates">35°41' N&nbsp;&nbsp; 139°41' E</div>
+          <div class="map-bottom"><span>MAP 001</span><span>RECON DATA // 01</span></div>
+        </aside>
+      </main>
+      <footer class="footer"><span>STRIKE ZONE <b>PRE-ALPHA</b></span><span>BUILT FOR THE BATTLEFIELD</span><span>V 0.1.0</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
