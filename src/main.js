@@ -11,7 +11,7 @@ scene.fog = new THREE.Fog(0x9aa8aa, 38, 125);
 
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, .1, 180);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -152,36 +152,33 @@ for (const [x, z] of [[-9, -8], [10, -8], [-9, 9], [10, 9]]) {
   scene.add(lamp);
 }
 
-// Ambient pedestrians use Crateyard's MIT-0 walk animation (free for game use).
+// Optional animated ambient character from the Three.js example assets.
 const pedestrianMixers = [];
-gltfLoader.load('https://crateyard.com/animations/walk.glb', gltf => {
+gltfLoader.load('https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb', gltf => {
   if (!gltf.scene || !gltf.animations?.length) return;
-  const positions = [[-5, -13], [7, 15]];
-  positions.forEach(([x, z], index) => {
-    const npc = SkeletonUtils.clone(gltf.scene);
-    const bounds = new THREE.Box3().setFromObject(npc);
-    const size = bounds.getSize(new THREE.Vector3());
-    const scale = 1.7 / Math.max(size.y, .001);
-    npc.scale.setScalar(scale);
-    const scaled = new THREE.Box3().setFromObject(npc);
-    npc.position.y -= scaled.min.y;
-    npc.traverse(obj => {
-      if (obj.isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        if (obj.material) obj.material.roughness = .78;
-      }
-    });
-    const actor = new THREE.Group();
-    actor.position.set(x, 0, z);
-    actor.rotation.y = index ? Math.PI : 0;
-    actor.add(npc);
-    scene.add(actor);
-    const mixer = new THREE.AnimationMixer(npc);
-    mixer.clipAction(gltf.animations[0]).play();
-    pedestrianMixers.push({ mixer, actor, phase: index * 1.5 });
+  const actor = gltf.scene;
+  const bounds = new THREE.Box3().setFromObject(actor);
+  const size = bounds.getSize(new THREE.Vector3());
+  actor.scale.setScalar(1.65 / Math.max(size.y, .001));
+  const scaled = new THREE.Box3().setFromObject(actor);
+  actor.position.y -= scaled.min.y;
+  actor.traverse(obj => {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
   });
-}, undefined, err => console.info('STRIKE_ZONE: optional walk animation unavailable:', err?.message || 'load failed'));
+  const group = new THREE.Group();
+  group.position.set(-5, 0, -13);
+  group.add(actor);
+  scene.add(group);
+  const mixer = new THREE.AnimationMixer(actor);
+  const walk = gltf.animations.find(clip => /walk|walking/i.test(clip.name));
+  const idle = gltf.animations.find(clip => /idle/i.test(clip.name));
+  const action = walk || idle || gltf.animations[0];
+  mixer.clipAction(action).play();
+  pedestrianMixers.push({ mixer, actor: group });
+}, undefined, err => console.info('STRIKE_ZONE: optional ambient animation unavailable:', err?.message || 'load failed'));
 
 function makeCharacter() {
   const root = new THREE.Group();
@@ -223,7 +220,7 @@ player.visible = false;
 
 let active = false, yaw = 0, pitch = -.12;
 const move = { x: 0, y: 0 }, keys = {};
-let lookPointer = null, lastX = 0, lastY = 0;
+let lookPointer = null, joyPointer = null, lastX = 0, lastY = 0;
 const clock = new THREE.Clock();
 
 function setCamera() {
@@ -243,6 +240,9 @@ $('#fullscreenBtn').addEventListener('click', enterFullscreen);
 
 function start() {
   active = true;
+  player.position.set(0, 0, 8);
+  player.visible = false;
+  resetJoy();
   $('#menu').classList.add('hidden');
   $('#hud').classList.remove('hidden');
   $('#touchControls').classList.remove('hidden');
@@ -254,6 +254,8 @@ $('#playBtn').addEventListener('click', start);
 
 $('#exitBtn').addEventListener('click', () => {
   active = false;
+  resetJoy();
+  Object.keys(keys).forEach(key => { keys[key] = false; });
   document.exitPointerLock?.();
   $('#hud').classList.add('hidden');
   $('#touchControls').classList.add('hidden');
@@ -272,6 +274,7 @@ document.addEventListener('mousemove', e => {
 renderer.domElement.addEventListener('pointerdown', e => {
   if (active && e.pointerType !== 'mouse' && e.clientX > innerWidth * .36) {
     lookPointer = e.pointerId;
+    renderer.domElement.setPointerCapture?.(e.pointerId);
     lastX = e.clientX;
     lastY = e.clientY;
   }
@@ -289,11 +292,12 @@ renderer.domElement.addEventListener('pointerup', stopLook);
 renderer.domElement.addEventListener('pointercancel', stopLook);
 
 const joy = $('#joystick'), knob = $('#knob');
-joy.addEventListener('pointerdown', e => { joy.setPointerCapture(e.pointerId); moveJoy(e); });
-joy.addEventListener('pointermove', e => { if (e.buttons || e.pressure > 0) moveJoy(e); });
-const resetJoy = () => { move.x = move.y = 0; knob.style.transform = 'translate(0,0)'; };
-joy.addEventListener('pointerup', resetJoy);
+joy.addEventListener('pointerdown', e => { joyPointer = e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e); });
+joy.addEventListener('pointermove', e => { if (e.pointerId === joyPointer) moveJoy(e); });
+const resetJoy = () => { joyPointer = null; move.x = move.y = 0; knob.style.transform = 'translate(0,0)'; };
+joy.addEventListener('pointerup', e => { if (e.pointerId === joyPointer) resetJoy(); });
 joy.addEventListener('pointercancel', resetJoy);
+joy.addEventListener('lostpointercapture', resetJoy);
 function moveJoy(e) {
   const r = joy.getBoundingClientRect();
   const dx = e.clientX - r.left - r.width / 2;
@@ -330,10 +334,7 @@ function animate() {
     player.userData.torso.position.y = 1.35 + (moving ? Math.abs(Math.sin(clock.elapsedTime * 9)) * .035 : 0);
     setCamera();
   }
-  pedestrianMixers.forEach(({ mixer, actor, phase }) => {
-    mixer.update(dt);
-    actor.position.x += Math.sin(clock.elapsedTime * .22 + phase) * dt * .12;
-  });
+  pedestrianMixers.forEach(({ mixer }) => mixer.update(dt));
   renderer.render(scene, camera);
 }
 animate();
@@ -342,8 +343,10 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.35));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
 });
+addEventListener('blur', () => { resetJoy(); Object.keys(keys).forEach(key => { keys[key] = false; }); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { resetJoy(); Object.keys(keys).forEach(key => { keys[key] = false; }); } });
 setCamera();
 const tg = window.Telegram?.WebApp;
 if (tg) {
